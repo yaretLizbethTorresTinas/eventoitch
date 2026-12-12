@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Usuarios', ~{::main}, 'usuarios', 'admin')}">
+<head><title>Usuarios</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Administración</p>
+            <h1 th:text="${esAdmin} ? 'Usuarios' : 'Invitados'">Usuarios</h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/usuarios/nuevo}"><i class="bi bi-person-plus me-1"></i><span th:text="${esAdmin} ? 'Nuevo usuario' : 'Nuevo invitado'">Nuevo</span></a>
+        </div>
+    </header>
+
+    <form class="card-soft mb-4" th:action="@{/usuarios}" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label for="q" class="form-label">Buscar</label>
+                <input type="search" id="q" name="q" class="form-control" th:value="${q}" placeholder="Nombre, número de control o RFC">
+            </div>
+            <div class="col-md-4" th:if="${esAdmin}">
+                <label for="tipo" class="form-label">Tipo</label>
+                <select id="tipo" name="tipo" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}" th:selected="${t == tipo}">Tipo</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search"></i></button>
+                <a class="btn btn-soft" th:href="@{/usuarios}" title="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card-soft empty" th:if="${usuarios.isEmpty()}">
+        <i class="bi bi-people"></i>
+        <h3>No hay usuarios para mostrar</h3>
+        <p>Registra personas o cambia los filtros de búsqueda.</p>
+    </div>
+
+    <div class="table-wrap" th:if="${!usuarios.isEmpty()}">
+        <table class="table-soft">
+            <thead>
+            <tr><th>Nombre</th><th>Número de control / RFC</th><th>Tipo</th><th>Contacto</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td><b th:text="${u.nombreCompleto}">Nombre</b></td>
+                <td><code th:text="${u.numeroControlRfc}">clave</code></td>
+                <td><span class="badge-estado estado-programado" th:text="${u.tipoUsuario.etiqueta}">Tipo</span></td>
+                <td>
+                    <span th:text="${u.email != null} ? ${u.email} : 'Sin correo'">correo</span>
+                    <span class="sub" th:if="${u.telefono != null}" th:text="${u.telefono}">tel</span>
+                </td>
+                <td class="text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a class="btn btn-soft btn-sm" th:href="@{/usuarios/{id}/editar(id=${u.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                        <form th:action="@{/usuarios/{id}/eliminar(id=${u.id})}" method="post"
+                              onsubmit="return confirm('¿Eliminar a este usuario?');">
+                            <button type="submit" class="btn btn-soft-danger btn-sm" title="Eliminar"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

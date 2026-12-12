@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(titulo, contenido, activo, grupo)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title th:text="${titulo} + ' · EventoITCH'">EventoITCH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/eventoitch.css}" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- ===== Menú lateral: riel de iconos + panel colapsable ===== -->
+    <aside class="sidebar">
+        <nav class="rail" aria-label="Módulos">
+            <a class="rail-brand" th:href="@{/}" title="EventoITCH"><img class="brand-logo" th:src="@{/img/logo-itch.png}" alt="Instituto Tecnológico de Chilpancingo"></a>
+            <a class="rail-item" th:classappend="${grupo == 'inicio'} ? 'active'" th:href="@{/}" title="Inicio"><i class="bi bi-house-door"></i></a>
+            <button type="button" class="rail-item" th:classappend="${grupo == 'catalogos'} ? 'active'" data-rail-group="g-catalogos" title="Catálogos"><i class="bi bi-grid-1x2"></i></button>
+            <button type="button" class="rail-item" th:classappend="${grupo == 'eventos'} ? 'active'" data-rail-group="g-eventos" title="Eventos"><i class="bi bi-calendar-event"></i></button>
+            <button type="button" class="rail-item" th:classappend="${grupo == 'participacion'} ? 'active'" data-rail-group="g-participacion" title="Participación"><i class="bi bi-people"></i></button>
+            <button type="button" class="rail-item" th:classappend="${grupo == 'seguimiento'} ? 'active'" data-rail-group="g-seguimiento" title="Seguimiento"><i class="bi bi-bar-chart-line"></i></button>
+            <button type="button" class="rail-item" th:classappend="${grupo == 'admin'} ? 'active'" data-rail-group="g-admin" title="Administración"><i class="bi bi-person-gear"></i></button>
+        </nav>
+
+        <div class="panel" id="panel">
+            <div class="panel-head">
+                <img class="brand-logo" th:src="@{/img/logo-itch.png}" alt="">
+                <span class="brand-name">EventoITCH<small>Instituto Tecnológico de Chilpancingo</small></span>
+                <button type="button" class="panel-close d-lg-none" data-close-menu aria-label="Cerrar menú"><i class="bi bi-x-lg"></i></button>
+            </div>
+
+            <div class="menu-group">
+                <button class="menu-toggle" th:classappend="${grupo != 'inicio'} ? 'collapsed'" type="button" data-bs-toggle="collapse" data-bs-target="#g-inicio">
+                    <i class="bi bi-chevron-down chev"></i><span>Inicio</span>
+                </button>
+                <div id="g-inicio" class="collapse" th:classappend="${grupo == 'inicio'} ? 'show'">
+                    <a class="menu-sub" th:classappend="${activo == 'inicio'} ? 'active'" th:href="@{/}">Panel principal</a>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <button class="menu-toggle" th:classappend="${grupo != 'catalogos'} ? 'collapsed'" type="button" data-bs-toggle="collapse" data-bs-target="#g-catalogos">
+                    <i class="bi bi-chevron-down chev"></i><span>Catálogos</span>
+                </button>
+                <div id="g-catalogos" class="collapse" th:classappend="${grupo == 'catalogos'} ? 'show'">
+                    <a class="menu-sub" th:classappend="${activo == 'categorias'} ? 'active'" th:href="@{/categorias}">Categorías</a>
+                    <a class="menu-sub" th:classappend="${activo == 'espacios'} ? 'active'" th:href="@{/espacios}">Espacios</a>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <button class="menu-toggle" th:classappend="${grupo != 'eventos'} ? 'collapsed'" type="button" data-bs-toggle="collapse" data-bs-target="#g-eventos">
+                    <i class="bi bi-chevron-down chev"></i><span>Eventos</span>
+                </button>
+                <div id="g-eventos" class="collapse" th:classappend="${grupo == 'eventos'} ? 'show'">
+                    <a class="menu-sub" th:classappend="${activo == 'eventos'} ? 'active'" th:href="@{/eventos}">Eventos</a>
+                    <a class="menu-sub" th:classappend="${activo == 'agenda'} ? 'active'" th:href="@{/agenda}">Agenda</a>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <button class="menu-toggle" th:classappend="${grupo != 'participacion'} ? 'collapsed'" type="button" data-bs-toggle="collapse" data-bs-target="#g-participacion" id="t-participacion">
+                    <i class="bi bi-chevron-down chev"></i><span>Participación</span>
+                </button>
+                <div id="g-participacion" class="collapse" th:classappend="${grupo == 'participacion'} ? 'show'">
+                    <a class="menu-sub" th:classappend="${activo == 'inscripciones'} ? 'active'" th:href="@{/inscripciones}">Inscripciones</a>
+                    <a class="menu-sub" th:classappend="${activo == 'asistencias'} ? 'active'" th:href="@{/asistencias}">Asistencia</a>
+                    <a class="menu-sub" th:classappend="${activo == 'qr'} ? 'active'" th:href="@{/qr}">Códigos QR</a>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <button class="menu-toggle" th:classappend="${grupo != 'seguimiento'} ? 'collapsed'" type="button" data-bs-toggle="collapse" data-bs-target="#g-seguimiento">
+                    <i class="bi bi-chevron-down chev"></i><span>Seguimiento</span>
+                </button>
+                <div id="g-seguimiento" class="collapse" th:classappend="${grupo == 'seguimiento'} ? 'show'">
+                    <a class="menu-sub" th:classappend="${activo == 'clima'} ? 'active'" th:href="@{/clima}">Alerta de clima</a>
+                    <a class="menu-sub" th:classappend="${activo == 'notificaciones'} ? 'active'" th:href="@{/notificaciones}">Notificaciones <span class="soon" th:if="${notificacionesPendientes > 0}" th:text="${notificacionesPendientes}">0</span></a>
+                    <a class="menu-sub" th:classappend="${activo == 'constancias'} ? 'active'" th:href="@{/constancias}">Constancias</a>
+                    <a class="menu-sub" th:classappend="${activo == 'reportes'} ? 'active'" th:href="@{/reportes}">Reportes</a>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <button class="menu-toggle" th:classappend="${grupo != 'admin'} ? 'collapsed'" type="button" data-bs-toggle="collapse" data-bs-target="#g-admin">
+                    <i class="bi bi-chevron-down chev"></i><span>Administración</span>
+                </button>
+                <div id="g-admin" class="collapse" th:classappend="${grupo == 'admin'} ? 'show'">
+                    <a class="menu-sub" th:classappend="${activo == 'usuarios'} ? 'active'" th:href="@{/usuarios}">Usuarios</a>
+                </div>
+            </div>
+        </div>
+    </aside>
+    <div class="overlay" data-close-menu></div>
+
+    <!-- ===== Contenido ===== -->
+    <div class="main">
+        <div class="content">
+            <div class="topbar">
+                <button type="button" class="menu-btn" data-open-menu aria-label="Abrir menú"><i class="bi bi-list"></i></button>
+                <button type="button" class="panel-btn" data-toggle-panel aria-label="Mostrar u ocultar el panel" title="Mostrar u ocultar el panel"><i class="bi bi-layout-sidebar-inset"></i></button>
+                <span class="spacer"></span>
+                <span class="today-pill d-none d-md-inline-flex"><i class="bi bi-calendar3"></i><span th:text="${#temporals.format(hoy, 'EEEE d ''de'' MMMM yyyy')}">hoy</span></span>
+                <div class="user-chip" th:if="${autenticado}">
+                    <span class="avatar" th:text="${yo.inicial}">A</span>
+                    <span class="who"><b th:text="${yo.nombreCompleto}">Nombre</b><small th:text="${yo.tipo.etiqueta}">Tipo</small></span>
+                    <form th:action="@{/logout}" method="post"><button type="submit" class="btn-out" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right"></i></button></form>
+                </div>
+                <a class="btn btn-primary btn-sm" th:unless="${autenticado}" th:href="@{/login}"><i class="bi bi-box-arrow-in-right me-1"></i>Iniciar sesión</a>
+            </div>
+
+            <div class="mb-3" th:if="${ok != null or error != null or aviso != null}">
+                <div class="alert alert-success mb-2" role="alert" data-autoclose th:if="${ok != null}"><i class="bi bi-check-circle-fill"></i><div th:text="${ok}"></div></div>
+                <div class="alert alert-danger mb-2" role="alert" th:if="${error != null}"><i class="bi bi-exclamation-octagon-fill"></i><div th:text="${error}"></div></div>
+                <div class="alert alert-warning mb-2" role="alert" th:if="${aviso != null}"><i class="bi bi-exclamation-triangle-fill"></i><div th:text="${aviso}"></div></div>
+            </div>
+
+            <div th:replace="${contenido}"></div>
+
+            <p class="footer">EventoITCH · Instituto Tecnológico de Chilpancingo</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/eventoitch.js}"></script>
+</body>
+</html>

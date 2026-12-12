@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Iniciar sesión', ~{::main}, '', '')}">
+<head><title>Iniciar sesión</title></head>
+<body>
+<main>
+    <div class="login-wrap">
+        <form class="card-soft form-card" th:action="@{/login}" method="post">
+            <div class="text-center mb-3">
+                <div class="logos-login mb-2">
+                    <img th:src="@{/img/logo-tecnm.png}" alt="Tecnológico Nacional de México">
+                    <img th:src="@{/img/logo-itch.png}" alt="Instituto Tecnológico de Chilpancingo">
+                </div>
+                <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
+                <p class="text-muted mb-0">Usa tu número de control o RFC</p>
+            </div>
+
+            <div class="alert alert-danger" th:if="${param.error}">
+                <i class="bi bi-exclamation-octagon-fill"></i><div>Datos de acceso incorrectos. Revisa tu clave y contraseña.</div>
+            </div>
+
+            <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+
+            <div class="mb-3">
+                <label for="username" class="form-label req">Número de control o RFC</label>
+                <input type="text" id="username" name="username" class="form-control" maxlength="20" autocomplete="username" autofocus required style="text-transform:uppercase">
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" id="password" name="password" class="form-control" maxlength="72" autocomplete="current-password">
+                <div class="hint">Si eres invitado de otro plantel, entra solo con tu RFC y deja la contraseña vacía.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Entrar</button>
+            <p class="text-center mt-3 mb-1">¿Eres de otro plantel? <a th:href="@{/registro}" class="fw-semibold">Regístrate como invitado</a></p>
+            <p class="text-center mb-0"><a th:href="@{/}" class="small">Ver eventos sin iniciar sesión</a></p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

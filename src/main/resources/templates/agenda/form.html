@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Agenda', ~{::main}, 'agenda', 'eventos')}">
+<head><title>Agenda</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Eventos · Agenda</p>
+            <h1 th:text="${form.id == null} ? 'Agregar fecha a un evento' : 'Editar sesión'">Agregar fecha</h1>
+        </div>
+    </header>
+
+    <div class="two-col">
+        <form class="card-soft form-card" th:action="@{/agenda/guardar}" th:object="${form}" method="post"
+              data-js="agenda-form" th:attr="data-edicion=${form.id != null}">
+            <input type="hidden" th:field="*{id}">
+            <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                <i class="bi bi-exclamation-octagon-fill"></i>
+                <div><div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="full">
+                    <label for="eventoId" class="form-label req">Evento</label>
+                    <!-- En edición el evento no cambia: se envía en un campo oculto -->
+                    <input type="hidden" name="eventoId" th:if="${form.id != null}" th:value="${form.eventoId}">
+                    <select th:field="*{eventoId}" class="form-select" th:errorclass="is-invalid" th:disabled="${form.id != null}" required>
+                        <option value="">Selecciona un evento existente</option>
+                        <option th:each="e : ${eventos}" th:value="${e.id}" th:text="${e.titulo + ' · ' + e.estado.etiqueta}">Evento</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{eventoId}"></div>
+                    <div class="hint">Un evento puede tener varias fechas (por ejemplo, los que se repiten cada año).</div>
+                </div>
+
+                <div class="full" th:if="${form.id == null}">
+                    <label for="copiarDeId" class="form-label">Copiar datos de una sesión anterior</label>
+                    <select th:field="*{copiarDeId}" class="form-select">
+                        <option value="">Elige primero un evento</option>
+                    </select>
+                    <div class="hint">Trae el espacio y el horario de una sesión que ya existe; solo falta indicar la nueva fecha.</div>
+                </div>
+
+                <div class="full">
+                    <label for="espacioId" class="form-label req">Espacio</label>
+                    <select th:field="*{espacioId}" class="form-select" th:errorclass="is-invalid" required>
+                        <option value="">Selecciona un espacio</option>
+                        <option th:each="e : ${espacios}" th:value="${e.id}"
+                                th:text="${e.nombre + ' · cap. ' + e.capacidad + (e.estado.name() == 'MANTENIMIENTO' ? ' (en mantenimiento)' : '')}">Espacio</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{espacioId}"></div>
+                </div>
+
+                <div>
+                    <label for="fecha" class="form-label req">Fecha</label>
+                    <input type="date" th:field="*{fecha}" class="form-control" th:errorclass="is-invalid" th:min="${hoy}" th:attr="data-solo-laborales=${esAdmin} ? null : ''" required>
+                    <div class="invalid-feedback" th:errors="*{fecha}"></div>
+                    <div class="hint">Solo fechas de hoy en adelante.</div>
+                </div>
+
+                <div th:if="${form.id == null}">
+                    <label for="fechaFin" class="form-label">Hasta (si dura varios días)</label>
+                    <input type="date" th:field="*{fechaFin}" class="form-control" th:errorclass="is-invalid" th:min="${hoy}">
+                    <div class="invalid-feedback" th:errors="*{fechaFin}"></div>
+                    <div class="hint">Déjala vacía para un solo día. Con fecha final se crea una sesión por cada día elegido.</div>
+                </div>
+
+                <div class="full" id="bloque-dias" th:if="${form.id == null}" hidden>
+                    <span class="form-label d-block">Días de la semana del evento</span>
+                    <div class="d-flex flex-wrap gap-3">
+                        <label class="form-check-label" th:each="d : ${diasSemana}">
+                            <input type="checkbox" class="form-check-input me-1" name="dias" th:value="${d.name()}"
+                                   th:checked="${form.dias.contains(d)}">
+                            <span th:text="${nombresDia[d.name()]}">Lun</span>
+                        </label>
+                    </div>
+                    <div class="hint">Por ejemplo: lunes, martes y miércoles. Si no marcas ninguno se usan de lunes a viernes.</div>
+                </div>
+
+                <div class="row g-3 m-0 p-0">
+                    <div class="col-6">
+                        <label for="horaInicio" class="form-label req">Inicio</label>
+                        <input type="time" th:field="*{horaInicio}" class="form-control" th:errorclass="is-invalid" required>
+                        <div class="invalid-feedback" th:errors="*{horaInicio}"></div>
+                    </div>
+                    <div class="col-6">
+                        <label for="horaFin" class="form-label">Fin <span class="text-muted small">(opcional)</span></label>
+                        <input type="time" th:field="*{horaFin}" class="form-control" th:errorclass="is-invalid" title="Si lo dejas vacío dura 2 horas">
+                        <div class="invalid-feedback" th:errors="*{horaFin}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                <a class="btn btn-soft" th:href="@{/agenda}">Cancelar</a>
+            </div>
+        </form>
+
+        <aside class="sticky-side">
+            <div class="info-card" id="info-evento">
+                <h4>Datos del evento</h4>
+                <p class="hint-empty">Elige un evento para ver su espacio, cupo y fechas.</p>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

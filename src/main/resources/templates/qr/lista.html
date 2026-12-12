@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Códigos QR', ~{::main}, 'qr', 'participacion')}">
+<head><title>Códigos QR</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Participación</p>
+            <h1 th:text="${esOrganizador} ? 'Códigos QR' : 'Mis códigos QR'">Códigos QR</h1>
+        </div>
+    </header>
+
+    <div class="card-soft empty" th:if="${codigos.isEmpty()}">
+        <i class="bi bi-qr-code"></i>
+        <h3>No hay códigos QR</h3>
+        <p>Se genera uno al confirmar una inscripción. Se puede descargar desde 30 minutos antes de la sesión hasta que termine.</p>
+    </div>
+
+    <div class="table-wrap" th:if="${!codigos.isEmpty()}">
+        <table class="table-soft">
+            <thead><tr><th>Persona</th><th>Evento</th><th>Vigente hasta</th><th>Usado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${codigos}">
+                <td><b th:text="${c.inscripcion.estudiante.nombreCompleto}">Nombre</b><span class="sub" th:text="${c.inscripcion.estudiante.numeroControlRfc}">clave</span></td>
+                <td><span class="chip" th:style="'--c:' + ${c.inscripcion.evento.categoria.colorIdentificador}"><span class="dot"></span><span th:text="${c.inscripcion.evento.titulo}">Evento</span></span></td>
+                <td th:text="${#temporals.format(c.fechaExpiracion, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                <td><span class="badge-estado" th:classappend="${c.fueUsado} ? 'estado-ok' : 'estado-pasada'" th:text="${c.fueUsado} ? 'Sí' : 'No'">No</span></td>
+                <td class="text-end"><a class="btn btn-soft btn-sm" th:href="@{/inscripciones/{id}/qr(id=${c.inscripcion.id})}"><i class="bi bi-qr-code me-1"></i>Ver</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

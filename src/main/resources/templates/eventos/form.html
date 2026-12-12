@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Evento', ~{::main}, 'eventos', 'eventos')}">
+<head><title>Evento</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Eventos</p>
+            <h1 th:text="${form.id == null} ? 'Nuevo evento' : 'Editar evento'">Nuevo evento</h1>
+        </div>
+    </header>
+
+    <div class="two-col">
+        <form class="card-soft form-card" th:action="@{/eventos/guardar}" th:object="${form}" method="post" data-js="evento-form">
+            <input type="hidden" th:field="*{id}">
+            <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                <i class="bi bi-exclamation-octagon-fill"></i>
+                <div><div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="full">
+                    <label for="titulo" class="form-label req">Título</label>
+                    <input type="text" th:field="*{titulo}" class="form-control" th:errorclass="is-invalid" maxlength="150" required>
+                    <div class="invalid-feedback" th:errors="*{titulo}"></div>
+                </div>
+
+                <div class="full">
+                    <label for="descripcion" class="form-label req">Descripción</label>
+                    <textarea th:field="*{descripcion}" class="form-control" th:errorclass="is-invalid" rows="4" maxlength="2000" required></textarea>
+                    <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                </div>
+
+                <div>
+                    <label for="categoriaId" class="form-label req">Categoría</label>
+                    <select th:field="*{categoriaId}" class="form-select" th:errorclass="is-invalid" required>
+                        <option value="">Selecciona una categoría</option>
+                        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Categoría</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{categoriaId}"></div>
+                </div>
+
+                <div>
+                    <label for="organizadorId" class="form-label req">Organizador</label>
+                    <select th:field="*{organizadorId}" class="form-select" th:errorclass="is-invalid" required>
+                        <option value="">Selecciona al organizador</option>
+                        <option th:each="o : ${organizadores}" th:value="${o.id}" th:text="${o.nombreCompleto + ' (' + o.tipoUsuario.etiqueta + ')'}">Organizador</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{organizadorId}"></div>
+                </div>
+
+                <div>
+                    <label for="espacioId" class="form-label req">Espacio</label>
+                    <select th:field="*{espacioId}" class="form-select" th:errorclass="is-invalid" required>
+                        <option value="">Selecciona un espacio</option>
+                        <option th:each="e : ${espacios}" th:value="${e.id}"
+                                th:text="${e.nombre + ' · cap. ' + e.capacidad + (e.estado.name() == 'MANTENIMIENTO' ? ' (en mantenimiento)' : '')}">Espacio</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{espacioId}"></div>
+                    <div id="nota-espacio" class="hint"></div>
+                </div>
+
+                <div>
+                    <label for="cupoMaximo" class="form-label req">Cupo máximo</label>
+                    <input type="number" th:field="*{cupoMaximo}" class="form-control" th:errorclass="is-invalid" min="1" required>
+                    <div class="invalid-feedback" th:errors="*{cupoMaximo}"></div>
+                    <div class="hint">No puede superar la capacidad del espacio.</div>
+                </div>
+
+                <div>
+                    <label for="porcentajeAsistenciaMinima" class="form-label req">Asistencia mínima para constancia (%)</label>
+                    <input type="number" th:field="*{porcentajeAsistenciaMinima}" class="form-control" th:errorclass="is-invalid" min="1" max="100" required>
+                    <div class="invalid-feedback" th:errors="*{porcentajeAsistenciaMinima}"></div>
+                    <div class="hint">Porcentaje de sesiones a las que debe asistir cada inscrito para recibir su constancia.</div>
+                </div>
+
+                <div class="full">
+                    <div class="form-check">
+                        <input type="checkbox" th:field="*{esAlAireLibre}" class="form-check-input">
+                        <label for="esAlAireLibre" class="form-check-label">Evento al aire libre</label>
+                        <div class="hint">Se marca solo si el espacio es al aire libre; se consultará el clima antes del evento.</div>
+                    </div>
+                </div>
+
+                <!-- Primera fecha: solo al registrar. Las demás fechas se agregan desde la Agenda -->
+                <th:block th:if="${form.id == null}">
+                    <div class="full"><h2 class="card-title mt-2 mb-0"><i class="bi bi-calendar-event"></i>Primera fecha del evento</h2></div>
+                    <div>
+                        <label for="fecha" class="form-label req">Fecha</label>
+                        <input type="date" th:field="*{fecha}" class="form-control" th:errorclass="is-invalid" th:min="${hoy}" th:attr="data-solo-laborales=${esAdmin} ? null : ''" required>
+                        <div class="invalid-feedback" th:errors="*{fecha}"></div>
+                        <div class="hint">Solo fechas de hoy en adelante.</div>
+                    </div>
+                    <div class="row g-3 m-0 p-0">
+                        <div class="col-6">
+                            <label for="horaInicio" class="form-label req">Inicio</label>
+                            <input type="time" th:field="*{horaInicio}" class="form-control" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{horaInicio}"></div>
+                        </div>
+                        <div class="col-6">
+                            <label for="horaFin" class="form-label">Fin <span class="text-muted small">(opcional)</span></label>
+                            <input type="time" th:field="*{horaFin}" class="form-control" th:errorclass="is-invalid" title="Si lo dejas vacío dura 2 horas">
+                            <div class="invalid-feedback" th:errors="*{horaFin}"></div>
+                        </div>
+                    </div>
+                </th:block>
+                <div class="full" th:if="${form.id != null}">
+                    <div class="alert alert-info mb-0"><i class="bi bi-info-circle-fill"></i>
+                        <div>Las fechas y horarios se administran en la <a th:href="@{/agenda/nueva(eventoId=${form.id})}">Agenda</a>. Cambiar el espacio aquí solo afecta a las fechas que agregues después.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                <a class="btn btn-soft" th:href="@{/eventos}">Cancelar</a>
+            </div>
+        </form>
+
+        <aside class="sticky-side" th:if="${form.id == null}">
+            <div class="info-card">
+                <h4><i class="bi bi-files me-1"></i>Basar en un evento existente</h4>
+                <p class="hint-empty">Copia categoría, espacio, organizador y cupo de otro evento para no capturarlos de nuevo.</p>
+                <select id="plantilla" class="form-select" aria-label="Evento existente">
+                    <option value="">No copiar datos</option>
+                    <option th:each="p : ${plantillas}" th:value="${p.id}" th:text="${p.titulo}">Evento</option>
+                </select>
+                <div id="nota-plantilla" class="hint"></div>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

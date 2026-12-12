@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Nueva inscripción', ~{::main}, 'inscripciones', 'participacion')}">
+<head><title>Nueva inscripción</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Participación · Inscripciones</p>
+            <h1>Nueva inscripción</h1>
+        </div>
+    </header>
+
+    <div class="two-col">
+        <form class="card-soft form-card" th:action="@{/inscripciones/guardar}" th:object="${form}" method="post" data-js="inscripcion-form">
+            <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+
+            <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                <i class="bi bi-exclamation-octagon-fill"></i>
+                <div><div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="eventoId" class="form-label req">Evento</label>
+                <select th:field="*{eventoId}" class="form-select" th:errorclass="is-invalid" required>
+                    <option value="">Selecciona un evento…</option>
+                    <option th:each="e : ${eventos}" th:value="${e.id}"
+                            th:text="${e.titulo + ' · ' + ocupados.getOrDefault(e.id, 0L) + '/' + e.cupoMaximo + ' lugares'}">Evento</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{eventoId}"></div>
+                <div class="hint" th:if="${eventos.isEmpty()}">No hay eventos abiertos con fechas próximas.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="estudianteId" class="form-label req">Persona</label>
+                <select th:field="*{estudianteId}" class="form-select" th:errorclass="is-invalid" required>
+                    <option value="">Selecciona a la persona…</option>
+                    <option th:each="p : ${estudiantes}" th:value="${p.id}"
+                            th:text="${p.nombreCompleto + ' · ' + p.numeroControlRfc + ' (' + p.tipoUsuario.etiqueta + ')'}">Persona</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{estudianteId}"></div>
+                <div class="hint">Estudiantes, docentes e invitados. Los docentes participan solo si tú los inscribes.</div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Inscribir</button>
+                <a class="btn btn-soft" th:href="@{/inscripciones}">Cancelar</a>
+            </div>
+        </form>
+
+        <aside class="sticky-side d-flex flex-column gap-4">
+            <section class="card-soft info-card" id="info-evento"><h4>Datos del evento</h4><p class="hint-empty">Elige un evento para ver sus lugares disponibles.</p></section>
+            <section class="card-soft info-card" id="info-estudiante"><h4>Datos de la persona</h4><p class="hint-empty">Elige a la persona para ver su información.</p></section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

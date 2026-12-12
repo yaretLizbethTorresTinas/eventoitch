@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Categorías', ~{::main}, 'categorias', 'catalogos')}">
+<head><title>Categorías</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Catálogos</p>
+            <h1>Categorías</h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/categorias/nueva}"><i class="bi bi-plus-lg me-1"></i>Nueva categoría</a>
+        </div>
+    </header>
+
+    <div class="card-soft empty" th:if="${categorias.isEmpty()}">
+        <i class="bi bi-tags"></i>
+        <h3>Todavía no hay categorías</h3>
+        <p>Cada categoría tiene un color que identificará a sus eventos en toda la plataforma.</p>
+        <a class="btn btn-primary" th:href="@{/categorias/nueva}">Registrar la primera</a>
+    </div>
+
+    <div class="grid-cards" th:if="${!categorias.isEmpty()}">
+        <article class="cat-card" th:each="c : ${categorias}" th:style="'--c:' + ${c.colorIdentificador}">
+            <span class="swatch-lg"></span>
+            <div class="flex-grow-1">
+                <h3 th:text="${c.nombre}">Nombre</h3>
+                <code th:text="${c.colorIdentificador}">#2563EB</code>
+                <p th:text="${c.descripcion != null and !c.descripcion.isBlank()} ? ${c.descripcion} : 'Sin descripción'">Descripción</p>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-soft btn-sm" th:href="@{/categorias/{id}/editar(id=${c.id})}"><i class="bi bi-pencil me-1"></i>Editar</a>
+                    <form th:action="@{/categorias/{id}/eliminar(id=${c.id})}" method="post"
+                          onsubmit="return confirm('¿Eliminar la categoría seleccionada?');">
+                        <button type="submit" class="btn btn-soft-danger btn-sm"><i class="bi bi-trash me-1"></i>Eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

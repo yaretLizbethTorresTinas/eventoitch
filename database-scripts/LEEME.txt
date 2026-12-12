@@ -1,0 +1,12 @@
+Scripts de base de datos de EventoITCH (MySQL 8.x)
+
+Orden de ejecución:
+  1. 01_crear_base_datos.sql  -> crea la base "eventoitch"
+  2. 02_crear_tablas.sql      -> crea las 12 tablas con sus llaves primarias, foráneas e índices
+
+Desde la consola de MySQL:
+  mysql -u root -p < 01_crear_base_datos.sql
+  mysql -u root -p < 02_crear_tablas.sql
+
+Nota: la aplicación también crea o actualiza las tablas sola (spring.jpa.hibernate.ddl-auto=update).
+Los usuarios, categorías y espacios de ejemplo los carga la aplicación al arrancar (APP_SEED=true).

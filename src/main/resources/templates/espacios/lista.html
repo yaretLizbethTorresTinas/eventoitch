@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Espacios', ~{::main}, 'espacios', 'catalogos')}">
+<head><title>Espacios</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Catálogos</p>
+            <h1>Espacios</h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/espacios/nuevo}"><i class="bi bi-plus-lg me-1"></i>Nuevo espacio</a>
+        </div>
+    </header>
+
+    <div class="card-soft empty" th:if="${espacios.isEmpty()}">
+        <i class="bi bi-building"></i>
+        <h3>Todavía no hay espacios</h3>
+        <a class="btn btn-primary" th:href="@{/espacios/nuevo}">Registrar el primero</a>
+    </div>
+
+    <div class="grid-cards" th:if="${!espacios.isEmpty()}">
+        <article class="space-card" th:each="e : ${espacios}">
+            <div class="space-photo">
+                <img th:if="${e.fotoLugar != null}" th:src="@{${e.fotoLugar}}" th:alt="${e.nombre}">
+                <i th:if="${e.fotoLugar == null}" class="bi bi-building"></i>
+            </div>
+            <div class="space-body">
+                <h3 th:text="${e.nombre}">Auditorio</h3>
+                <div class="d-flex gap-2 flex-wrap">
+                    <span class="badge-estado estado-programado" th:text="${e.tipo.etiqueta}">Aula</span>
+                    <span class="badge-estado" th:classappend="'estado-' + ${e.estado.name().toLowerCase()}" th:text="${e.estado.etiqueta}">Disponible</span>
+                    <span class="badge-estado estado-mantenido" th:if="${e.esAlAireLibre}"><i class="bi bi-sun"></i>Aire libre</span>
+                </div>
+                <div class="ev-meta">
+                    <span><i class="bi bi-people"></i>Capacidad: <b th:text="${e.capacidad}">100</b> personas</span>
+                    <span><i class="bi bi-geo-alt"></i><span th:text="${e.ubicacionFisica}">Edificio A</span></span>
+                </div>
+                <div class="ev-actions">
+                    <a class="btn btn-soft btn-sm" th:href="@{/espacios/{id}/editar(id=${e.id})}"><i class="bi bi-pencil me-1"></i>Editar</a>
+                    <form th:action="@{/espacios/{id}/eliminar(id=${e.id})}" method="post"
+                          onsubmit="return confirm('¿Eliminar el espacio seleccionado?');">
+                        <button type="submit" class="btn btn-soft-danger btn-sm"><i class="bi bi-trash me-1"></i>Eliminar</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

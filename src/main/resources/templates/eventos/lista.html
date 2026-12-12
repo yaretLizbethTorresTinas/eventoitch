@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Eventos', ~{::main}, 'eventos', 'eventos')}">
+<head><title>Eventos</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Eventos</p>
+            <h1>Eventos</h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-soft" th:href="@{/agenda/nueva}"><i class="bi bi-calendar-plus me-1"></i>Agregar fecha</a>
+            <a class="btn btn-primary" th:href="@{/eventos/nuevo}"><i class="bi bi-plus-lg me-1"></i>Nuevo evento</a>
+        </div>
+    </header>
+
+    <form class="card-soft mb-4" th:action="@{/eventos}" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="q" class="form-label">Buscar</label>
+                <input type="search" id="q" name="q" class="form-control" th:value="${q}" placeholder="Título o descripción">
+            </div>
+            <div class="col-md-3">
+                <label for="categoriaId" class="form-label">Categoría</label>
+                <select id="categoriaId" name="categoriaId" class="form-select">
+                    <option value="">Todas</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${c.id == categoriaId}">Categoría</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="estado" class="form-label">Estado</label>
+                <select id="estado" name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="s : ${estados}" th:value="${s}" th:text="${s.etiqueta}" th:selected="${s == estado}">Estado</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search"></i></button>
+                <a class="btn btn-soft" th:href="@{/eventos}" title="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card-soft empty" th:if="${eventos.isEmpty()}">
+        <i class="bi bi-calendar2-x"></i>
+        <h3>No se encontraron eventos</h3>
+        <a class="btn btn-primary" th:href="@{/eventos/nuevo}">Registrar un evento</a>
+    </div>
+
+    <div class="grid-cards" th:if="${!eventos.isEmpty()}">
+        <article class="ev-card" th:each="e : ${eventos}" th:style="'--c:' + ${e.categoria.colorIdentificador}"
+                 th:with="proxima=${e.proximaSesion(ahora)}, oc=${ocupados[e.id]}">
+            <div class="ev-top">
+                <span class="chip"><span class="dot"></span><span th:text="${e.categoria.nombre}">Categoría</span></span>
+                <span class="badge-estado" th:classappend="'estado-' + ${e.estado.name().toLowerCase()}" th:text="${e.estado.etiqueta}">Programado</span>
+            </div>
+            <h3><a th:href="@{/eventos/{id}(id=${e.id})}" class="text-reset stretched-link" th:text="${e.titulo}">Título</a></h3>
+            <p th:text="${#strings.abbreviate(e.descripcion, 110)}">Descripción</p>
+            <div class="ev-meta">
+                <span th:if="${proxima != null}"><i class="bi bi-calendar-event"></i><span th:text="${#temporals.format(proxima.fecha, 'EEE dd MMM') + ' · ' + #temporals.format(proxima.horaInicio, 'HH:mm') + ' – ' + #temporals.format(proxima.horaFin, 'HH:mm')}">fecha</span></span>
+                <span th:if="${proxima == null}"><i class="bi bi-calendar-x"></i>Sin fechas próximas</span>
+                <span><i class="bi bi-geo-alt"></i><span th:text="${e.espacio.nombre}">Espacio</span><span th:if="${e.esAlAireLibre}" class="ms-1">· aire libre</span></span>
+                <span><i class="bi bi-person-badge"></i><span th:text="${e.organizador.nombreCompleto}">Organizador</span></span>
+            </div>
+            <div>
+                <div class="cupo-line"><span>Cupo</span><span th:text="${oc + ' / ' + e.cupoMaximo}">0 / 0</span></div>
+                <div class="progress-soft"><span th:style="'width:' + ${oc * 100 / e.cupoMaximo > 100 ? 100 : oc * 100 / e.cupoMaximo} + '%'"></span></div>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

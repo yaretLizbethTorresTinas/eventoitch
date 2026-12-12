@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Usuario', ~{::main}, 'usuarios', 'admin')}">
+<head><title>Usuario</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Administración · Usuarios</p>
+            <h1 th:text="${form.id == null} ? 'Nuevo usuario' : 'Editar usuario'">Nuevo usuario</h1>
+        </div>
+    </header>
+
+    <form class="card-soft form-card" th:action="@{/usuarios/guardar}" th:object="${form}" method="post" data-js="usuario-form">
+        <input type="hidden" th:field="*{id}">
+        <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <i class="bi bi-exclamation-octagon-fill"></i>
+            <div><div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div></div>
+        </div>
+
+        <div class="form-grid">
+            <div>
+                <label for="nombre" class="form-label req">Nombre(s)</label>
+                <input type="text" th:field="*{nombre}" class="form-control" th:errorclass="is-invalid" maxlength="100" required>
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+            </div>
+            <div>
+                <label for="apellidos" class="form-label req">Apellidos</label>
+                <input type="text" th:field="*{apellidos}" class="form-control" th:errorclass="is-invalid" maxlength="120" required>
+                <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+            </div>
+
+            <div>
+                <label for="tipoUsuario" class="form-label req">Tipo de usuario</label>
+                <select th:field="*{tipoUsuario}" class="form-select" th:errorclass="is-invalid" required>
+                    <option value="">Selecciona…</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{tipoUsuario}"></div>
+                <div class="hint" th:if="${!esAdmin}">Como organizador registras invitados de otros planteles.</div>
+            </div>
+            <div>
+                <label for="numeroControlRfc" class="form-label req" id="lbl-clave">Número de control o RFC</label>
+                <input type="text" th:field="*{numeroControlRfc}" class="form-control" th:errorclass="is-invalid" maxlength="20" required style="text-transform:uppercase">
+                <div class="invalid-feedback" th:errors="*{numeroControlRfc}"></div>
+                <div class="hint" id="hint-clave">Los invitados usan su RFC (12 o 13 caracteres).</div>
+            </div>
+
+            <div>
+                <label for="email" class="form-label">Correo</label>
+                <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid" maxlength="120">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div>
+                <label for="telefono" class="form-label">Teléfono</label>
+                <input type="tel" th:field="*{telefono}" class="form-control" th:errorclass="is-invalid" maxlength="20">
+                <div class="invalid-feedback" th:errors="*{telefono}"></div>
+            </div>
+
+            <div class="full" id="bloque-password">
+                <label for="password" class="form-label" id="lbl-password">Contraseña</label>
+                <input type="password" th:field="*{password}" class="form-control" th:errorclass="is-invalid" maxlength="72" autocomplete="new-password">
+                <div class="invalid-feedback" th:errors="*{password}"></div>
+                <div class="hint" th:text="${form.id == null} ? 'Mínimo 8 caracteres.' : 'Déjala vacía para conservar la contraseña actual.'">Mínimo 8 caracteres.</div>
+            </div>
+            <div class="full hint-empty" id="nota-invitado" hidden>
+                <i class="bi bi-info-circle me-1"></i>Los invitados no tienen contraseña: entran únicamente con su RFC.
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Guardar</button>
+            <a class="btn btn-soft" th:href="@{/usuarios}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

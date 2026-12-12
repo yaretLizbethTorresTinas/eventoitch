@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Inscripciones', ~{::main}, 'inscripciones', 'participacion')}">
+<head><title>Inscripciones</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Participación</p>
+            <h1 th:text="${esOrganizador} ? 'Inscripciones' : 'Mis inscripciones'">Inscripciones</h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-soft" th:href="@{/eventos}"><i class="bi bi-calendar-event me-1"></i>Ver eventos</a>
+            <a class="btn btn-primary" th:href="@{/inscripciones/nueva(eventoId=${eventoId})}"><i class="bi bi-plus-lg me-1"></i>Nueva inscripción</a>
+        </div>
+    </header>
+
+    <form class="card-soft mb-4" th:action="@{/inscripciones}" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label for="eventoId" class="form-label">Evento</label>
+                <select id="eventoId" name="eventoId" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="e : ${eventos}" th:value="${e.id}" th:text="${e.titulo}" th:selected="${e.id == eventoId}">Evento</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+                <a class="btn btn-soft" th:href="@{/inscripciones}" title="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card-soft empty" th:if="${inscripciones.isEmpty()}">
+        <i class="bi bi-ticket-perforated"></i>
+        <h3 th:text="${esOrganizador} ? 'No hay inscripciones' : 'Todavía no estás inscrito en ningún evento'">Sin inscripciones</h3>
+        <p th:unless="${esOrganizador}">Consulta los eventos y, si eres estudiante, inscríbete desde el detalle del evento.</p>
+        <a class="btn btn-primary" th:href="@{/eventos}">Ver eventos</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!inscripciones.isEmpty()}">
+        <table class="table-soft">
+            <thead>
+            <tr><th>Persona</th><th>Evento</th><th>Inscripción</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="i : ${inscripciones}">
+                <td>
+                    <b th:text="${i.estudiante.nombreCompleto}">Nombre</b>
+                    <span class="sub"><span th:text="${i.estudiante.numeroControlRfc}">clave</span> · <span th:text="${i.estudiante.tipoUsuario.etiqueta}">Tipo</span></span>
+                </td>
+                <td>
+                    <span class="chip" th:style="'--c:' + ${i.evento.categoria.colorIdentificador}"><span class="dot"></span><a class="text-reset" th:href="@{/eventos/{id}(id=${i.evento.id})}" th:text="${i.evento.titulo}">Evento</a></span>
+                </td>
+                <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                <td><span class="badge-estado" th:classappend="'estado-' + ${i.estado.name().toLowerCase()}" th:text="${i.estado.etiqueta}">Estado</span></td>
+                <td class="text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a class="btn btn-soft btn-sm" th:if="${i.estado.name() == 'INSCRITO'}" th:href="@{/inscripciones/{id}/qr(id=${i.id})}"><i class="bi bi-qr-code me-1"></i>QR</a>
+                        <form th:if="${esOrganizador and i.estado.name() == 'SOLICITADA'}" th:action="@{/inscripciones/{id}/autorizar(id=${i.id})}" method="post">
+                            <button type="submit" class="btn btn-primary btn-sm" title="Autorizar solicitud"><i class="bi bi-check-lg me-1"></i>Autorizar</button>
+                        </form>
+                        <form th:if="${esOrganizador and i.estado.name() == 'SOLICITADA'}" th:action="@{/inscripciones/{id}/rechazar(id=${i.id})}" method="post"
+                              onsubmit="return confirm('¿Rechazar esta solicitud?');">
+                            <button type="submit" class="btn btn-soft-danger btn-sm" title="Rechazar solicitud"><i class="bi bi-x-lg me-1"></i>Rechazar</button>
+                        </form>
+                        <form th:if="${esOrganizador and i.estado.name() != 'CANCELADO' and i.estado.name() != 'SOLICITADA' and i.estado.name() != 'RECHAZADA'}" th:action="@{/inscripciones/{id}/cancelar(id=${i.id})}" method="post"
+                              onsubmit="return confirm('¿Cancelar esta inscripción?');">
+                            <button type="submit" class="btn btn-soft-danger btn-sm" title="Cancelar inscripción"><i class="bi bi-x-circle"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

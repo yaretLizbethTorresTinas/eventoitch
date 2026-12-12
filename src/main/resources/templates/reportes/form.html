@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Nuevo reporte', ~{::main}, 'reportes', 'seguimiento')}">
+<head><title>Nuevo reporte</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Seguimiento · Reportes</p>
+            <h1>Nuevo reporte</h1>
+        </div>
+    </header>
+
+    <form class="card-soft form-card" th:action="@{/reportes/generar}" th:object="${form}" method="post">
+        <p class="legend">Los campos marcados con <b>*</b> son obligatorios. Las fechas del filtro pueden ser pasadas: es una consulta histórica.</p>
+
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <i class="bi bi-exclamation-octagon-fill"></i>
+            <div><div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div></div>
+        </div>
+
+        <div class="form-grid">
+            <div class="full">
+                <label for="tipoReporte" class="form-label req">Tipo de reporte</label>
+                <select th:field="*{tipoReporte}" class="form-select" th:errorclass="is-invalid" required>
+                    <option value="">Selecciona…</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{tipoReporte}"></div>
+            </div>
+            <div>
+                <label for="desde" class="form-label">Desde</label>
+                <input type="date" th:field="*{desde}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{desde}"></div>
+            </div>
+            <div>
+                <label for="hasta" class="form-label">Hasta</label>
+                <input type="date" th:field="*{hasta}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{hasta}"></div>
+            </div>
+            <div class="full">
+                <label for="categoriaId" class="form-label">Categoría</label>
+                <select th:field="*{categoriaId}" class="form-select">
+                    <option value="">Todas</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Categoría</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-bar-chart-line me-1"></i>Generar</button>
+            <a class="btn btn-soft" th:href="@{/reportes}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

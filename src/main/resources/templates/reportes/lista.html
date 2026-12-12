@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Reportes', ~{::main}, 'reportes', 'seguimiento')}">
+<head><title>Reportes</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Seguimiento</p>
+            <h1>Reportes</h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/reportes/nuevo}"><i class="bi bi-plus-lg me-1"></i>Nuevo reporte</a>
+        </div>
+    </header>
+
+    <div class="card-soft empty" th:if="${reportes.isEmpty()}">
+        <i class="bi bi-bar-chart-line"></i>
+        <h3>Todavía no hay reportes</h3>
+        <p>Genera estadísticas de eventos, asistencia, espacios y participación.</p>
+        <a class="btn btn-primary" th:href="@{/reportes/nuevo}">Generar el primero</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!reportes.isEmpty()}">
+        <table class="table-soft">
+            <thead><tr><th>Reporte</th><th>Filtros</th><th>Generado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${reportes}">
+                <td><b th:text="${r.tipoReporte.etiqueta}">Tipo</b></td>
+                <td th:text="${r.parametrosFiltro}">Sin filtros</td>
+                <td th:text="${#temporals.format(r.fechaGeneracion, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                <td class="text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a class="btn btn-soft btn-sm" th:href="@{/reportes/{id}(id=${r.id})}"><i class="bi bi-eye me-1"></i>Ver</a>
+                        <form th:action="@{/reportes/{id}/eliminar(id=${r.id})}" method="post" onsubmit="return confirm('¿Eliminar este reporte?');">
+                            <button type="submit" class="btn btn-soft-danger btn-sm"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

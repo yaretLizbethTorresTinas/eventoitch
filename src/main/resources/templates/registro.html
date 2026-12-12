@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Registro de invitado', ~{::main}, '', '')}">
+<head><title>Registro de invitado</title></head>
+<body>
+<main>
+    <div class="login-wrap">
+        <form class="card-soft form-card" th:action="@{/registro}" th:object="${form}" method="post">
+            <div class="text-center mb-3">
+                <div class="logos-login mb-2">
+                    <img th:src="@{/img/logo-tecnm.png}" alt="Tecnológico Nacional de México">
+                    <img th:src="@{/img/logo-itch.png}" alt="Instituto Tecnológico de Chilpancingo">
+                </div>
+                <h1 class="h4 fw-bold mb-1">Registro de invitado</h1>
+                <p class="text-muted mb-0">Para personas de otros planteles. Entrarás con tu RFC, sin contraseña.</p>
+            </div>
+
+            <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+
+            <div class="mb-3">
+                <label for="nombre" class="form-label req">Nombre(s)</label>
+                <input type="text" th:field="*{nombre}" class="form-control" th:errorclass="is-invalid" maxlength="100" required autofocus>
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="apellidos" class="form-label req">Apellidos</label>
+                <input type="text" th:field="*{apellidos}" class="form-control" th:errorclass="is-invalid" maxlength="120" required>
+                <div class="invalid-feedback" th:errors="*{apellidos}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="rfc" class="form-label req">RFC</label>
+                <input type="text" th:field="*{rfc}" class="form-control" th:errorclass="is-invalid" maxlength="13" required style="text-transform:uppercase" placeholder="XAXX010101000">
+                <div class="invalid-feedback" th:errors="*{rfc}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Correo electrónico</label>
+                <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid" maxlength="120">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="telefono" class="form-label">Teléfono</label>
+                <input type="text" th:field="*{telefono}" class="form-control" th:errorclass="is-invalid" maxlength="20">
+                <div class="invalid-feedback" th:errors="*{telefono}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-person-plus me-1"></i>Registrarme y entrar</button>
+            <p class="text-center mt-3 mb-0"><a th:href="@{/login}" class="small">Ya tengo cuenta</a></p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

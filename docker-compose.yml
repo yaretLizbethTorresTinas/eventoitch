@@ -1,0 +1,42 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: eventoitch-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      TZ: America/Mexico_City
+    ports:
+      - "3307:3306"   # 3307 en tu PC para no chocar con el MySQL de Windows
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    container_name: eventoitch-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Mexico_City
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      QR_SECRET: ${QR_SECRET}
+      APP_SEED: ${APP_SEED}
+      # Rutas DENTRO del contenedor Linux; la carpeta real vive en tu PC (HOST_DATA_DIR)
+      UPLOAD_DIR: /data/uploads
+      CONSTANCIAS_DIR: /data/constancias
+    volumes:
+      - ${HOST_DATA_DIR}:/data
+    ports:
+      - "8080:8080"
+
+volumes:
+  dbdata:

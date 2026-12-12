@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Reporte', ~{::main}, 'reportes', 'seguimiento')}">
+<head><title>Reporte</title></head>
+<body>
+<main>
+    <div class="membrete">
+        <img th:src="@{/img/logo-tecnm.png}" alt="TecNM" class="membrete-tecnm">
+        <div class="membrete-texto">
+            <b>TECNOLÓGICO NACIONAL DE MÉXICO</b>
+            <span>Instituto Tecnológico de Chilpancingo</span>
+            <small>EventoITCH · Gestión de eventos</small>
+        </div>
+        <img th:src="@{/img/logo-itch.png}" alt="ITCH" class="membrete-itch">
+    </div>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Seguimiento · Reportes</p>
+            <h1 th:text="${reporte.tipoReporte.etiqueta}">Reporte</h1>
+            <p class="text-muted mb-0"><span th:text="${reporte.parametrosFiltro}">Sin filtros</span> · generado el <span th:text="${#temporals.format(reporte.fechaGeneracion, 'dd/MM/yyyy HH:mm')}">fecha</span></p>
+        </div>
+        <div class="actions no-print">
+            <a class="btn btn-primary" th:href="@{/reportes/{id}/pdf(id=${reporte.id})}"><i class="bi bi-file-earmark-pdf me-1"></i>Descargar PDF</a>
+            <button type="button" class="btn btn-soft" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir</button>
+            <a class="btn btn-soft" th:href="@{/reportes}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+        </div>
+    </header>
+
+    <div class="card-soft empty" th:if="${resumen.filas.isEmpty()}">
+        <i class="bi bi-bar-chart"></i>
+        <h3>Sin datos para estos filtros</h3>
+        <p>Prueba con otro rango de fechas o categoría.</p>
+    </div>
+
+    <section class="card-soft" th:if="${!resumen.filas.isEmpty()}">
+        <div class="bar-row" th:each="f, st : ${resumen.filas}" th:style="'--c:' + ${f.color}">
+            <div><b th:text="${f.etiqueta}">Etiqueta</b></div>
+            <div>
+                <div class="bar-track"><div class="bar-fill" th:style="'width:' + ${porcentajes[st.index]} + '%'"></div></div>
+                <div class="bar-vals">
+                    <span th:each="v, vs : ${f.valores}" th:text="${resumen.columnas[vs.index] + ': ' + v}">Col: 0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card-soft mt-3" th:if="${!resumen.filas.isEmpty()}">
+        <div class="table-wrap">
+            <table class="table-soft">
+                <thead>
+                <tr><th>Concepto</th><th class="text-center" th:each="c : ${resumen.columnas}" th:text="${c}">Columna</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${resumen.filas}">
+                    <td><span class="chip" th:style="'--c:' + ${f.color}"><span class="dot"></span><b th:text="${f.etiqueta}">Etiqueta</b></span></td>
+                    <td class="text-center" th:each="v : ${f.valores}" th:text="${v}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

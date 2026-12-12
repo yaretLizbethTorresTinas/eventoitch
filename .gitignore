@@ -1,0 +1,12 @@
+target/
+.env
+.settings/
+.classpath
+.project
+.idea/
+*.iml
+.vscode/
+eventoitch-datos/
+uploads/
+constancias/
+*.log

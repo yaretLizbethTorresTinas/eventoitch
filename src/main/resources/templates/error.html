@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Error', ~{::main}, '', '')}">
+<head><title>Error</title></head>
+<body>
+<main>
+    <div class="card-soft empty" style="max-width:640px;margin:40px auto">
+        <i class="bi bi-emoji-frown"></i>
+        <h3 th:text="${status == 404} ? 'No encontramos lo que buscas' : (${status == 403} ? 'No cuentas con los permisos necesarios' : 'Algo salió mal')">Algo salió mal</h3>
+        <p th:if="${status == 403}">Tu tipo de usuario no puede realizar esta acción o entrar a esta sección.</p>
+        <p th:unless="${status == 403}" th:text="${message != null and !message.isBlank()} ? ${message} : 'Intenta de nuevo o regresa al inicio.'">Mensaje</p>
+        <a class="btn btn-primary" th:href="@{/}">Ir al inicio</a>
+    </div>
+</main>
+</body>
+</html>

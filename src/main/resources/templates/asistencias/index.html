@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Asistencia', ~{::main}, 'asistencias', 'participacion')}">
+<head><title>Asistencia</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Participación</p>
+            <h1 th:text="${esOrganizador or yo.docente} ? 'Asistencia' : 'Mi asistencia'">Asistencia</h1>
+        </div>
+    </header>
+
+    <!-- Registro: solo organizador -->
+    <div class="two-col mb-4" th:if="${esOrganizador}">
+        <section class="card-soft" data-js="scanner">
+            <h2 class="card-title"><i class="bi bi-qr-code-scan"></i>Escanear código QR</h2>
+            <div class="scan-box">
+                <div class="mb-2">
+                    <label for="eventoPuerta" class="form-label">Evento de la puerta (opcional)</label>
+                    <select id="eventoPuerta" class="form-select">
+                        <option value="">Cualquier evento</option>
+                        <option th:each="e : ${eventos}" th:value="${e.id}" th:text="${e.titulo}">Evento</option>
+                    </select>
+                </div>
+                <div id="lector"></div>
+                <div class="d-flex gap-2 mb-2">
+                    <button type="button" class="btn btn-soft" id="btn-camara"><i class="bi bi-camera-video me-1"></i>Usar cámara</button>
+                    <button type="button" class="btn btn-soft-danger d-none" id="btn-parar"><i class="bi bi-stop-circle me-1"></i>Detener</button>
+                </div>
+                <label for="codigo" class="form-label">Lector USB o código escrito</label>
+                <div class="input-group">
+                    <input type="text" id="codigo" class="form-control" autocomplete="off" placeholder="Escanea o pega el código">
+                    <button type="button" class="btn btn-primary" id="btn-enviar">Registrar</button>
+                </div>
+                <div id="scan-result" class="scan-result" role="status" aria-live="polite"></div>
+                <ul id="scan-log" class="scan-log"></ul>
+            </div>
+            <p class="hint mt-2 mb-0">Cada código se acepta una vez por día y solo durante la sesión del evento.</p>
+        </section>
+
+        <section class="card-soft" data-js="manual-form">
+            <h2 class="card-title"><i class="bi bi-person-check"></i>Asistencia manual</h2>
+            <form th:action="@{/asistencias/manual}" method="post">
+                <div class="mb-3">
+                    <label for="eventoManual" class="form-label req">Evento</label>
+                    <select id="eventoManual" class="form-select" required>
+                        <option value="">Selecciona un evento…</option>
+                        <option th:each="e : ${eventos}" th:value="${e.id}" th:text="${e.titulo}">Evento</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="inscripcionId" class="form-label req">Persona inscrita</label>
+                    <select id="inscripcionId" name="inscripcionId" class="form-select" required>
+                        <option value="">Elige primero un evento</option>
+                    </select>
+                    <div class="hint">Solo se permite una asistencia por día, manual o por QR.</div>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Registrar asistencia</button>
+            </form>
+        </section>
+    </div>
+
+    <!-- Consulta -->
+    <form class="card-soft mb-4" th:action="@{/asistencias}" method="get">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="eventoId" class="form-label">Evento</label>
+                <select id="eventoId" name="eventoId" class="form-select">
+                    <option value="">Todos</option>
+                    <option th:each="e : ${eventos}" th:value="${e.id}" th:text="${e.titulo}" th:selected="${e.id == eventoId}">Evento</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="fecha" class="form-label">Fecha</label>
+                <input type="date" id="fecha" name="fecha" class="form-control" th:value="${fechaFiltro}">
+            </div>
+            <div class="col-md-4" th:if="${esOrganizador or yo.docente}">
+                <label for="q" class="form-label">Alumno</label>
+                <input type="search" id="q" name="q" class="form-control" th:value="${q}" placeholder="Nombre o número de control">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search"></i></button>
+                <a class="btn btn-soft" th:href="@{/asistencias(todas=true)}" title="Ver todo el historial"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card-soft empty" th:if="${asistencias.isEmpty()}">
+        <i class="bi bi-clipboard-check"></i>
+        <h3>No hay asistencias para mostrar</h3>
+        <p>Prueba con otro evento o fecha.</p>
+    </div>
+
+    <div class="table-wrap" th:if="${!asistencias.isEmpty()}">
+        <table class="table-soft">
+            <thead><tr><th>Persona</th><th>Evento</th><th>Fecha y hora</th><th>Método</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${asistencias}">
+                <td><b th:text="${a.estudiante.nombreCompleto}">Nombre</b><span class="sub" th:text="${a.estudiante.numeroControlRfc}">clave</span></td>
+                <td><span class="chip" th:style="'--c:' + ${a.evento.categoria.colorIdentificador}"><span class="dot"></span><span th:text="${a.evento.titulo}">Evento</span></span></td>
+                <td th:text="${#temporals.format(a.fechaHoraEntrada, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                <td><span class="badge-estado" th:classappend="'estado-' + ${a.metodoValidacion.name().toLowerCase()}" th:text="${a.metodoValidacion.etiqueta}">QR</span></td>
+                <td class="text-end">
+                    <form th:if="${esOrganizador}" th:action="@{/asistencias/{id}/anular(id=${a.id})}" method="post"
+                          onsubmit="return confirm('¿Eliminar este registro de asistencia?');">
+                        <button type="submit" class="btn btn-soft-danger btn-sm" title="Eliminar"><i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script th:if="${esOrganizador}" src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</main>
+</body>
+</html>

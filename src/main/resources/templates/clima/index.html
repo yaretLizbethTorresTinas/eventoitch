@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Clima', ~{::main}, 'clima', 'seguimiento')}">
+<head><title>Clima</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Seguimiento</p>
+            <h1>Alerta de clima</h1>
+        </div>
+    </header>
+
+    <div class="two-col">
+        <div class="d-flex flex-column gap-3">
+            <div class="card-soft empty" th:if="${consultas.isEmpty()}">
+                <i class="bi bi-cloud-sun"></i>
+                <h3>Aún no hay consultas</h3>
+                <p>Consulta el pronóstico de un evento al aire libre. El sistema nunca cancela por sí solo: tú decides.</p>
+            </div>
+            <div class="weather-card" th:classappend="${c.alertaRiesgo} ? 'risk'" th:each="c : ${consultas}">
+                <div class="ico"><i class="bi" th:classappend="${c.alertaRiesgo} ? 'bi-cloud-lightning-rain' : 'bi-brightness-high'"></i></div>
+                <div>
+                    <b><a class="text-reset" th:href="@{/eventos/{id}(id=${c.evento.id})}" th:text="${c.evento.titulo}">Evento</a></b>
+                    <div class="small text-muted" th:text="${#temporals.format(c.fechaEvento, 'EEEE d ''de'' MMMM') + ' · ' + c.condicionClimatica}">fecha</div>
+                    <div class="vals">
+                        <span><i class="bi bi-droplet"></i><span th:text="${c.probabilidadLluvia} + '% lluvia'">0%</span></span>
+                        <span><i class="bi bi-wind"></i><span th:text="${c.velocidadViento} + ' km/h'">0</span></span>
+                    </div>
+                    <div class="mt-2" th:if="${c.alertaRiesgo}">
+                        <a class="btn btn-soft-warn btn-sm" th:href="@{/eventos/{id}(id=${c.evento.id})}">Tomar una decisión</a>
+                    </div>
+                </div>
+                <div class="temp" th:text="${c.temperatura} + '°'">28°</div>
+            </div>
+        </div>
+
+        <aside class="sticky-side d-flex flex-column gap-4">
+            <form class="card-soft" th:action="@{/clima/consultar}" method="post" data-js="clima-form">
+                <h2 class="card-title"><i class="bi bi-search"></i>Consultar pronóstico</h2>
+                <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+                <div class="mb-3">
+                    <label for="eventoId" class="form-label req">Evento al aire libre</label>
+                    <select id="eventoId" name="eventoId" class="form-select" required>
+                        <option value="">Selecciona un evento…</option>
+                        <option th:each="e : ${eventos}" th:value="${e.id}" th:text="${e.titulo}">Evento</option>
+                    </select>
+                    <div class="hint" th:if="${eventos.isEmpty()}">No hay eventos abiertos marcados como "al aire libre".</div>
+                </div>
+                <div class="mb-2">
+                    <label for="fecha" class="form-label">Fecha de la sesión</label>
+                    <input type="date" id="fecha" name="fecha" class="form-control" th:min="${hoy}" th:max="${hoy.plusDays(15)}">
+                    <div class="hint">Vacía = próxima sesión. El pronóstico cubre 16 días.</div>
+                </div>
+                <div id="fechas-evento" class="d-flex gap-2 flex-wrap mb-3"></div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-cloud-download me-1"></i>Consultar</button>
+            </form>
+            <section class="card-soft">
+                <h2 class="card-title"><i class="bi bi-exclamation-triangle"></i>Umbrales de riesgo</h2>
+                <ul class="mini-list">
+                    <li><span>Probabilidad de lluvia</span><span th:text="'≥ ' + ${umbralLluvia} + '%'">50%</span></li>
+                    <li><span>Viento</span><span th:text="'≥ ' + ${umbralViento} + ' km/h'">40</span></li>
+                    <li><span>Temperatura</span><span th:text="'≥ ' + ${umbralTemperatura} + ' °C'">36</span></li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

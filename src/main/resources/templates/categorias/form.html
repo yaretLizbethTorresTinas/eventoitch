@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Categoría', ~{::main}, 'categorias', 'catalogos')}">
+<head><title>Categoría</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Catálogos · Categorías</p>
+            <h1 th:text="${form.id == null} ? 'Nueva categoría' : 'Editar categoría'">Nueva categoría</h1>
+        </div>
+    </header>
+
+    <form class="card-soft form-card" th:action="@{/categorias/guardar}" th:object="${form}" method="post">
+        <input type="hidden" th:field="*{id}">
+        <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+            <i class="bi bi-exclamation-octagon-fill"></i>
+            <div><div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div></div>
+        </div>
+
+        <div class="form-grid">
+            <div class="full">
+                <label for="nombre" class="form-label req">Nombre</label>
+                <input type="text" th:field="*{nombre}" class="form-control" th:errorclass="is-invalid" maxlength="60" required>
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+            </div>
+
+            <div class="full">
+                <label for="descripcion" class="form-label">Descripción</label>
+                <textarea th:field="*{descripcion}" class="form-control" th:errorclass="is-invalid" rows="3" maxlength="255"></textarea>
+                <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+            </div>
+
+            <div class="full">
+                <label for="colorIdentificador" class="form-label req">Color identificador</label>
+                <div class="color-field" data-js="color-field">
+                    <input type="color" class="form-control form-control-color" aria-label="Elegir color" th:value="*{colorIdentificador}">
+                    <input type="text" th:field="*{colorIdentificador}" class="form-control" th:errorclass="is-invalid"
+                           maxlength="7" pattern="^#[0-9A-Fa-f]{6}$" placeholder="#2563EB" required>
+                    <span class="chip" th:style="'--c:' + *{colorIdentificador}"><span class="dot"></span>Vista previa</span>
+                </div>
+                <div class="swatches">
+                    <button type="button" class="swatch" data-color="#2563EB" style="--c:#2563EB" title="Azul"></button>
+                    <button type="button" class="swatch" data-color="#7C3AED" style="--c:#7C3AED" title="Violeta"></button>
+                    <button type="button" class="swatch" data-color="#DB2777" style="--c:#DB2777" title="Rosa"></button>
+                    <button type="button" class="swatch" data-color="#DC2626" style="--c:#DC2626" title="Rojo"></button>
+                    <button type="button" class="swatch" data-color="#EA580C" style="--c:#EA580C" title="Naranja"></button>
+                    <button type="button" class="swatch" data-color="#EAB308" style="--c:#EAB308" title="Amarillo"></button>
+                    <button type="button" class="swatch" data-color="#16A34A" style="--c:#16A34A" title="Verde"></button>
+                    <button type="button" class="swatch" data-color="#0D9488" style="--c:#0D9488" title="Turquesa"></button>
+                    <button type="button" class="swatch" data-color="#0891B2" style="--c:#0891B2" title="Cian"></button>
+                    <button type="button" class="swatch" data-color="#475569" style="--c:#475569" title="Gris"></button>
+                </div>
+                <div class="text-danger small fw-bold mt-1" th:errors="*{colorIdentificador}"></div>
+                <div class="hint">Este color se usará en las tarjetas, fechas y etiquetas de todos los eventos de la categoría.</div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+            <a class="btn btn-soft" th:href="@{/categorias}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

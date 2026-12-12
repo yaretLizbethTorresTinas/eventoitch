@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Agenda', ~{::main}, 'agenda', 'eventos')}">
+<head><title>Agenda</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Eventos</p>
+            <h1>Agenda</h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-soft" th:href="@{/agenda(historial=${!historial})}">
+                <i class="bi bi-clock-history me-1"></i><span th:text="${historial} ? 'Ver solo próximas' : 'Ver historial'">Ver historial</span>
+            </a>
+            <a class="btn btn-primary" th:href="@{/agenda/nueva}"><i class="bi bi-calendar-plus me-1"></i>Agregar fecha</a>
+        </div>
+    </header>
+
+    <div class="card-soft empty" th:if="${sesiones.isEmpty()}">
+        <i class="bi bi-calendar-x"></i>
+        <h3>No hay sesiones en la agenda</h3>
+        <a class="btn btn-primary" th:href="@{/agenda/nueva}">Agregar una fecha</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!sesiones.isEmpty()}">
+        <table class="table-soft">
+            <thead>
+            <tr><th>Fecha</th><th>Horario</th><th>Evento</th><th>Espacio</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${sesiones}" th:with="pasada=${s.fin.isBefore(ahora)}">
+                <td>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="date-tile" th:classappend="${pasada} ? 'past'" th:style="'--c:' + ${s.evento.categoria.colorIdentificador}">
+                            <b th:text="${#temporals.format(s.fecha, 'dd')}">22</b>
+                            <small th:text="${#temporals.format(s.fecha, 'MMM')}">nov</small>
+                        </div>
+                        <span class="fw-bold" th:text="${#temporals.format(s.fecha, 'EEEE yyyy')}">sábado 2026</span>
+                    </div>
+                </td>
+                <td th:text="${#temporals.format(s.horaInicio, 'HH:mm') + ' – ' + #temporals.format(s.horaFin, 'HH:mm')}">10:00 – 12:00</td>
+                <td>
+                    <a th:href="@{/eventos/{id}(id=${s.evento.id})}" class="text-reset fw-bold" th:text="${s.evento.titulo}">Evento</a>
+                    <span class="chip mt-1" th:style="'--c:' + ${s.evento.categoria.colorIdentificador}"><span class="dot"></span><span th:text="${s.evento.categoria.nombre}">Categoría</span></span>
+                </td>
+                <td th:text="${s.espacio.nombre}">Espacio</td>
+                <td>
+                    <span class="badge-estado estado-pasada" th:if="${pasada}">Realizada</span>
+                    <span class="badge-estado" th:if="${!pasada}" th:classappend="'estado-' + ${s.estadoDisponibilidad.name().toLowerCase()}" th:text="${s.estadoDisponibilidad.etiqueta}">Reservado</span>
+                </td>
+                <td>
+                    <div class="row-actions" th:if="${!pasada}">
+                        <a class="btn btn-soft btn-icon" th:href="@{/agenda/{id}/editar(id=${s.id})}" title="Editar"><i class="bi bi-pencil"></i></a>
+                        <form th:action="@{/agenda/{id}/eliminar(id=${s.id})}" method="post" onsubmit="return confirm('¿Quitar esta sesión de la agenda?');">
+                            <button type="submit" class="btn btn-soft-danger btn-icon" title="Eliminar"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

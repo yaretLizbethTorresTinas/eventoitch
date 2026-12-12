@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Inicio', ~{::main}, 'inicio', 'inicio')}">
+<head><title>Inicio</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow" th:text="${esOrganizador} ? 'Panel principal' : 'Eventos del Tecnológico'">Panel principal</p>
+            <h1 th:text="${autenticado} ? 'Hola, ' + ${yo.nombreCompleto} : 'Bienvenido a EventoITCH'">Bienvenido a EventoITCH</h1>
+        </div>
+        <div class="actions" th:if="${esOrganizador}">
+            <a class="btn btn-primary" th:href="@{/eventos/nuevo}"><i class="bi bi-plus-lg me-1"></i>Nuevo evento</a>
+        </div>
+    </header>
+
+    <section class="stats" th:if="${esOrganizador}">
+        <div class="stat-tile" style="--c:#2563eb"><i class="bi bi-calendar-event"></i><div class="num" th:text="${totalEventos}">0</div><div class="lbl">Eventos activos</div></div>
+        <div class="stat-tile" style="--c:#16a34a"><i class="bi bi-person-check"></i><div class="num" th:text="${inscritos}">0</div><div class="lbl">Personas inscritas</div></div>
+        <div class="stat-tile" style="--c:#d97706"><i class="bi bi-hourglass-split"></i><div class="num" th:text="${enEspera}">0</div><div class="lbl">En lista de espera</div></div>
+        <div class="stat-tile" style="--c:#7c3aed"><i class="bi bi-qr-code-scan"></i><div class="num" th:text="${asistenciasHoy}">0</div><div class="lbl">Asistencias de hoy</div></div>
+    </section>
+
+    <div class="card-soft mb-4" th:if="${esOrganizador and !enRiesgo.isEmpty()}">
+        <h2 class="card-title"><i class="bi bi-cloud-lightning-rain" style="color:#d97706"></i>Eventos en riesgo</h2>
+        <div class="session-row" th:each="e : ${enRiesgo}">
+            <div class="info"><b th:text="${e.titulo}">Evento</b><span th:text="${e.espacio.nombre}">Espacio</span></div>
+            <a class="btn btn-soft-warn btn-sm" th:href="@{/eventos/{id}(id=${e.id})}">Tomar una decisión</a>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <section class="card-soft">
+            <h2 class="card-title"><i class="bi bi-calendar-week"></i>Próximas sesiones</h2>
+            <div th:if="${proximas.isEmpty()}" class="empty">
+                <i class="bi bi-calendar-x"></i>
+                <h3>No hay sesiones próximas</h3>
+                <a class="btn btn-soft btn-sm" th:if="${esOrganizador}" th:href="@{/agenda/nueva}">Agregar una fecha</a>
+            </div>
+            <div class="session-row" th:each="a : ${proximas}">
+                <div class="date-tile" th:style="'--c:' + ${a.evento.categoria.colorIdentificador}">
+                    <b th:text="${#temporals.format(a.fecha, 'dd')}">22</b>
+                    <small th:text="${#temporals.format(a.fecha, 'MMM')}">nov</small>
+                </div>
+                <div class="info">
+                    <b><a th:href="@{/eventos/{id}(id=${a.evento.id})}" th:text="${a.evento.titulo}" class="text-reset">Evento</a></b>
+                    <span th:text="${#temporals.format(a.horaInicio, 'HH:mm') + ' – ' + #temporals.format(a.horaFin, 'HH:mm') + ' · ' + a.espacio.nombre}">10:00 – 12:00 · Auditorio</span>
+                </div>
+                <span class="chip" th:style="'--c:' + ${a.evento.categoria.colorIdentificador}"><span class="dot"></span><span th:text="${a.evento.categoria.nombre}">Categoría</span></span>
+            </div>
+        </section>
+
+        <aside class="card-soft" th:if="${esOrganizador}">
+            <h2 class="card-title"><i class="bi bi-clock-history"></i>Últimas asistencias</h2>
+            <p class="hint-empty" th:if="${recientes.isEmpty()}">Aún no hay asistencias registradas.</p>
+            <div class="session-row" th:each="a : ${recientes}">
+                <div class="info">
+                    <b th:text="${a.estudiante.nombreCompleto}">Nombre</b>
+                    <span th:text="${a.evento.titulo + ' · ' + #temporals.format(a.fechaHoraEntrada, 'dd/MM HH:mm')}">Evento</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

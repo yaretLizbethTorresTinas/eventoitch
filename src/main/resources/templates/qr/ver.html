@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Código QR', ~{::main}, 'qr', 'participacion')}">
+<head><title>Código QR</title></head>
+<body>
+<main>
+    <header class="page-head">
+        <div>
+            <p class="eyebrow">Participación · Código QR</p>
+            <h1>Código QR de acceso</h1>
+        </div>
+        <div class="actions">
+            <a class="btn btn-soft" th:href="@{/inscripciones}"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+        </div>
+    </header>
+
+    <div class="qr-ticket" th:style="'--c:' + ${inscripcion.evento.categoria.colorIdentificador}">
+        <div class="top">
+            <small>Acceso al evento</small>
+            <h2 th:text="${inscripcion.evento.titulo}">Evento</h2>
+        </div>
+        <div class="body">
+            <div th:if="${puedeVerQr}">
+                <img class="qr-img" th:src="${qr.qrImagenBase64}" alt="Código QR de acceso">
+                <p class="hint mt-2 mb-0">Preséntalo en la entrada. Solo se usa <b>una vez por día</b> y es válido durante la sesión.</p>
+            </div>
+            <div th:unless="${puedeVerQr}" class="empty">
+                <i class="bi bi-clock-history"></i>
+                <h3>Tu QR aún no está disponible</h3>
+                <p th:if="${disponibleDesde != null}">
+                    Estará disponible <b th:text="${minutosAntes}">30</b> minutos antes de la sesión y hasta que termine:
+                    desde el <b th:text="${#temporals.format(disponibleDesde, 'dd/MM/yyyy HH:mm')}">fecha</b> h.
+                </p>
+                <p th:if="${disponibleDesde == null}">El evento ya no tiene sesiones próximas.</p>
+            </div>
+
+            <div class="cut"></div>
+            <dl class="kv">
+                <dt>Persona</dt><dd th:text="${inscripcion.estudiante.nombreCompleto}">Nombre</dd>
+                <dt>Clave</dt><dd th:text="${inscripcion.estudiante.numeroControlRfc}">clave</dd>
+                <dt>Espacio</dt><dd th:text="${inscripcion.evento.espacio.nombre}">Espacio</dd>
+                <dt>Vigencia</dt><dd th:text="${#temporals.format(qr.fechaExpiracion, 'dd/MM/yyyy HH:mm')}">fecha</dd>
+                <dt>Hoy</dt>
+                <dd>
+                    <span th:if="${usadoHoy}">Asistencia ya registrada</span>
+                    <span th:unless="${usadoHoy}" th:text="${sesionesHoy.isEmpty()} ? 'Sin sesión hoy' : 'Pendiente de registrar'">Pendiente</span>
+                </dd>
+            </dl>
+            <div class="mt-2" th:if="${!sesiones.isEmpty()}">
+                <p class="hint mb-1">Sesiones del evento</p>
+                <ul class="mini-list">
+                    <li th:each="s : ${sesiones}"><span th:text="${#temporals.format(s.fecha, 'dd/MM/yyyy')}">fecha</span><span th:text="${#temporals.format(s.horaInicio, 'HH:mm') + ' – ' + #temporals.format(s.horaFin, 'HH:mm')}">horario</span></li>
+                </ul>
+            </div>
+
+            <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
+                <a class="btn btn-primary" th:if="${puedeVerQr}" th:href="@{/inscripciones/{id}/qr/descargar(id=${inscripcion.id})}"><i class="bi bi-download me-1"></i>Descargar QR</a>
+                <form th:if="${esOrganizador}" th:action="@{/inscripciones/{id}/qr/regenerar(id=${inscripcion.id})}" method="post"
+                      onsubmit="return confirm('El código actual dejará de ser válido. ¿Generar uno nuevo?');">
+                    <button type="submit" class="btn btn-soft"><i class="bi bi-arrow-repeat me-1"></i>Regenerar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

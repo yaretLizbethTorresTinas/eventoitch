@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Evento', ~{::main}, 'eventos', 'eventos')}">
+<head><title>Evento</title></head>
+<body>
+<main>
+    <section class="hero" th:style="'--c:' + ${evento.categoria.colorIdentificador}">
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="chip" th:style="'--c:' + ${evento.categoria.colorIdentificador}"><span class="dot"></span><span th:text="${evento.categoria.nombre}">Categoría</span></span>
+            <span class="badge-estado" th:classappend="'estado-' + ${evento.estado.name().toLowerCase()}" th:text="${evento.estado.etiqueta}">Programado</span>
+            <span class="badge-estado estado-mantenido" th:if="${evento.esAlAireLibre}"><i class="bi bi-sun"></i>Aire libre</span>
+        </div>
+        <h1 th:text="${evento.titulo}">Título del evento</h1>
+        <div class="meta">
+            <span><i class="bi bi-geo-alt"></i><span th:text="${evento.espacio.nombre}">Espacio</span></span>
+            <span><i class="bi bi-person-badge"></i><span th:text="${evento.organizador.nombreCompleto}">Organizador</span></span>
+            <span><i class="bi bi-people"></i><span th:text="${inscritos + ' de ' + evento.cupoMaximo + ' lugares'}">0 de 0</span></span>
+        </div>
+        <div class="actions" th:unless="${esOrganizador}">
+            <span class="badge-estado" th:classappend="'estado-' + ${miInscripcion.estado.name().toLowerCase()}" th:if="${miInscripcion != null}"><i class="bi bi-check-circle"></i><span th:text="${miInscripcion.estado.etiqueta}">Inscrito</span></span>
+            <a class="btn btn-soft" th:if="${miInscripcion != null and miInscripcion.estado.name() == 'INSCRITO'}" th:href="@{/inscripciones/{id}/qr(id=${miInscripcion.id})}"><i class="bi bi-qr-code me-1"></i>Mi QR</a>
+            <form th:if="${puedeInscribirme and miInscripcion == null}" th:action="@{/inscripciones/inscribirme/{id}(id=${evento.id})}" method="post">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-ticket-perforated me-1"></i>Inscribirme</button>
+            </form>
+            <form th:if="${puedeSolicitar and miInscripcion == null}" th:action="@{/inscripciones/solicitar/{id}(id=${evento.id})}" method="post">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Solicitar inscripción</button>
+            </form>
+            <a class="btn btn-primary" th:unless="${autenticado}" th:href="@{/login}"><i class="bi bi-box-arrow-in-right me-1"></i>Inicia sesión para inscribirte</a>
+            <span class="hint" th:if="${autenticado and miInscripcion == null and !puedeInscribirme and !puedeSolicitar and !yo.puedeAutoinscribirse}">La inscripción la realiza el organizador.</span>
+        </div>
+        <div class="actions" th:if="${esOrganizador}">
+            <a class="btn btn-primary" th:href="@{/inscripciones/nueva(eventoId=${evento.id})}"><i class="bi bi-person-plus me-1"></i>Inscribir persona</a>
+            <a class="btn btn-primary" th:href="@{/agenda/nueva(eventoId=${evento.id})}"><i class="bi bi-calendar-plus me-1"></i>Agregar fecha</a>
+            <a class="btn btn-soft" th:href="@{/eventos/{id}/editar(id=${evento.id})}"><i class="bi bi-pencil me-1"></i>Editar</a>
+            <form th:action="@{/eventos/{id}/finalizar(id=${evento.id})}" method="post" th:if="${puedeFinalizar}"
+                  onsubmit="return confirm('¿Marcar el evento como finalizado?');">
+                <button type="submit" class="btn btn-soft"><i class="bi bi-flag me-1"></i>Finalizar</button>
+            </form>
+            <form th:action="@{/eventos/{id}/eliminar(id=${evento.id})}" method="post"
+                  onsubmit="return confirm('¿Eliminar este evento y sus fechas de la agenda?');">
+                <button type="submit" class="btn btn-soft-danger"><i class="bi bi-trash me-1"></i>Eliminar</button>
+            </form>
+        </div>
+    </section>
+
+    <div class="two-col">
+        <div class="d-flex flex-column gap-4">
+            <section class="card-soft">
+                <h2 class="card-title"><i class="bi bi-card-text"></i>Descripción</h2>
+                <p class="mb-0" style="white-space:pre-line" th:text="${evento.descripcion}">Descripción</p>
+            </section>
+
+            <section class="card-soft">
+                <h2 class="card-title"><i class="bi bi-calendar-week"></i>Fechas del evento</h2>
+                <p class="text-muted mb-2" th:if="${sesiones.isEmpty()}">Este evento no tiene fechas registradas.</p>
+                <div class="session-row" th:each="s : ${sesiones}" th:with="pasada=${s.fin.isBefore(ahora)}">
+                    <div class="date-tile" th:classappend="${pasada} ? 'past'" th:style="'--c:' + ${evento.categoria.colorIdentificador}">
+                        <b th:text="${#temporals.format(s.fecha, 'dd')}">22</b>
+                        <small th:text="${#temporals.format(s.fecha, 'MMM')}">nov</small>
+                    </div>
+                    <div class="info">
+                        <b th:text="${#temporals.format(s.fecha, 'EEEE d ''de'' MMMM yyyy')}">fecha</b>
+                        <span th:text="${#temporals.format(s.horaInicio, 'HH:mm') + ' – ' + #temporals.format(s.horaFin, 'HH:mm') + ' · ' + s.espacio.nombre}">horario</span>
+                    </div>
+                    <span class="badge-estado estado-pasada" th:if="${pasada}">Realizada</span>
+                    <a th:if="${!pasada and esOrganizador}" class="btn btn-soft btn-sm" th:href="@{/agenda/{id}/editar(id=${s.id})}"><i class="bi bi-pencil"></i></a>
+                </div>
+            </section>
+
+            <section class="card-soft" th:if="${evento.esAlAireLibre}">
+                <h2 class="card-title"><i class="bi bi-cloud-sun"></i>Pronóstico del clima</h2>
+                <p class="text-muted" th:if="${climas.isEmpty()}">Todavía no se ha consultado el clima de este evento.</p>
+                <div class="d-flex flex-column gap-3">
+                    <div class="weather-card" th:classappend="${c.alertaRiesgo} ? 'risk'" th:each="c : ${climas}">
+                        <div class="ico"><i class="bi" th:classappend="${c.alertaRiesgo} ? 'bi-cloud-lightning-rain' : 'bi-brightness-high'"></i></div>
+                        <div>
+                            <b th:text="${#temporals.format(c.fechaEvento, 'EEEE d ''de'' MMMM')}">fecha</b>
+                            <div class="vals">
+                                <span><i class="bi bi-droplet"></i><span th:text="${c.probabilidadLluvia} + '% lluvia'">0%</span></span>
+                                <span><i class="bi bi-wind"></i><span th:text="${c.velocidadViento} + ' km/h'">0</span></span>
+                            </div>
+                        </div>
+                        <div class="temp" th:text="${c.temperatura} + '°'">28°</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="sticky-side d-flex flex-column gap-4">
+            <section class="card-soft" th:with="oc=${inscritos}">
+                <h2 class="card-title"><i class="bi bi-people"></i>Cupo</h2>
+                <div class="cupo-line"><span>Lugares ocupados</span><span th:text="${oc + ' / ' + evento.cupoMaximo}">0 / 0</span></div>
+                <div class="progress-soft" th:style="'--c:' + ${evento.categoria.colorIdentificador}">
+                    <span th:style="'width:' + ${oc * 100 / evento.cupoMaximo > 100 ? 100 : oc * 100 / evento.cupoMaximo} + '%'"></span>
+                </div>
+                <p class="hint mt-2 mb-0">En lista de espera: <b th:text="${enEspera}">0</b></p>
+                <p class="hint mt-1 mb-0">Asistencia mínima para constancia: <b th:text="${evento.porcentajeAsistenciaMinima + '%'}">80%</b></p>
+            </section>
+
+            <!-- Repetir la edición en otro año: mismos días de la semana, espacio y horario -->
+            <section class="card-soft" th:if="${esOrganizador and evento.primeraFecha != null and evento.estado.name() != 'CANCELADO'}">
+                <h2 class="card-title"><i class="bi bi-arrow-repeat"></i>Repetir en otro año</h2>
+                <p class="hint">Copia las fechas de la última edición (por ejemplo lunes, martes y miércoles) a partir del día que elijas. Debe caer en el mismo día de la semana que el primer día anterior.</p>
+                <form th:action="@{/agenda/repetir}" method="post" class="d-flex flex-column gap-2">
+                    <input type="hidden" name="eventoId" th:value="${evento.id}">
+                    <label for="nuevoInicio" class="form-label req mb-0">Inicio de la nueva edición</label>
+                    <input type="date" id="nuevoInicio" name="nuevoInicio" class="form-control" th:min="${hoy}" required>
+                    <button type="submit" class="btn btn-soft"><i class="bi bi-calendar-plus me-1"></i>Agendar nueva edición</button>
+                </form>
+            </section>
+
+            <!-- Decisiones del organizador (escenarios de riesgo, cambio, reprogramación y cancelación) -->
+            <section class="card-soft" th:if="${evento.abierto and esOrganizador}">
+                <h2 class="card-title"><i class="bi bi-sliders"></i>Acciones del organizador</h2>
+                <div class="risk-box mb-3" th:if="${evento.estado.name() == 'EN_RIESGO'}">
+                    <h4><i class="bi bi-exclamation-triangle-fill me-1"></i>Evento en riesgo por el clima</h4>
+                    <span class="small">Decide cómo continuar. Las personas inscritas serán notificadas.</span>
+                </div>
+                <div class="decision-grid">
+                    <form th:action="@{/eventos/{id}/mantener(id=${evento.id})}" method="post" th:if="${evento.estado.name() == 'EN_RIESGO'}">
+                        <button type="submit" class="btn btn-soft"><i class="bi bi-check2-circle me-1"></i>Mantener</button>
+                    </form>
+                    <button type="button" class="btn btn-soft" data-bs-toggle="modal" data-bs-target="#modalUbicacion"><i class="bi bi-geo-alt me-1"></i>Cambiar lugar</button>
+                    <button type="button" class="btn btn-soft" data-bs-toggle="modal" data-bs-target="#modalReprogramar"><i class="bi bi-calendar2-range me-1"></i>Reprogramar</button>
+                    <button type="button" class="btn btn-soft-danger" data-bs-toggle="modal" data-bs-target="#modalCancelar"><i class="bi bi-x-octagon me-1"></i>Cancelar</button>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- Cancelar -->
+    <div class="modal fade" id="modalCancelar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><form class="modal-content" style="border-radius:24px" th:action="@{/eventos/{id}/cancelar(id=${evento.id})}" method="post">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold">Cancelar el evento</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+            <div class="modal-body">
+                <label for="motivoCancelar" class="form-label">Motivo</label>
+                <textarea id="motivoCancelar" name="motivo" class="form-control" rows="3" maxlength="300" placeholder="Se incluirá en la notificación"></textarea>
+            </div>
+            <div class="modal-footer border-0"><button type="button" class="btn btn-soft" data-bs-dismiss="modal">Volver</button><button type="submit" class="btn btn-danger">Cancelar evento</button></div>
+        </form></div>
+    </div>
+
+    <!-- Cambiar ubicación -->
+    <div class="modal fade" id="modalUbicacion" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><form class="modal-content" style="border-radius:24px" th:action="@{/eventos/{id}/ubicacion(id=${evento.id})}" method="post">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold">Cambiar la ubicación</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+            <div class="modal-body">
+                <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+                <label for="espacioNuevo" class="form-label req">Nuevo espacio</label>
+                <select id="espacioNuevo" name="espacioId" class="form-select mb-3" required>
+                    <option value="">Selecciona un espacio</option>
+                    <option th:each="e : ${espaciosAlternativos}" th:value="${e.id}" th:text="${e.nombre + ' · cap. ' + e.capacidad}">Espacio</option>
+                </select>
+                <p class="hint" th:if="${espaciosAlternativos.isEmpty()}">No hay otros espacios disponibles con capacidad suficiente.</p>
+                <label for="motivoUbicacion" class="form-label">Motivo</label>
+                <textarea id="motivoUbicacion" name="motivo" class="form-control" rows="2" maxlength="300"></textarea>
+            </div>
+            <div class="modal-footer border-0"><button type="button" class="btn btn-soft" data-bs-dismiss="modal">Volver</button><button type="submit" class="btn btn-primary">Cambiar ubicación</button></div>
+        </form></div>
+    </div>
+
+    <!-- Reprogramar -->
+    <div class="modal fade" id="modalReprogramar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><form class="modal-content" style="border-radius:24px" id="formReprogramar" th:action="@{/eventos/{id}/reprogramar(id=${evento.id})}" method="post">
+            <div class="modal-header border-0"><h5 class="modal-title fw-bold">Reprogramar una sesión</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+            <div class="modal-body">
+                <p class="legend">Los campos marcados con <b>*</b> son obligatorios.</p>
+                <label for="agendaId" class="form-label req">Sesión a mover</label>
+                <select id="agendaId" name="agendaId" class="form-select mb-3" required data-fill-times="#formReprogramar">
+                    <option value="">Selecciona una sesión</option>
+                    <option th:each="s : ${sesionesFuturas}" th:value="${s.id}"
+                            th:attr="data-ini=${#temporals.format(s.horaInicio, 'HH:mm')},data-fin=${#temporals.format(s.horaFin, 'HH:mm')}"
+                            th:text="${#temporals.format(s.fecha, 'dd/MM/yyyy') + ' · ' + #temporals.format(s.horaInicio, 'HH:mm') + ' – ' + #temporals.format(s.horaFin, 'HH:mm')}">sesión</option>
+                </select>
+                <label for="nuevaFecha" class="form-label req">Nueva fecha</label>
+                <input type="date" id="nuevaFecha" name="nuevaFecha" class="form-control mb-3" th:min="${hoy}" th:attr="data-solo-laborales=${esAdmin} ? null : ''" required>
+                <div class="row g-3 mb-3">
+                    <div class="col-6"><label for="rpInicio" class="form-label req">Inicio</label><input type="time" id="rpInicio" name="horaInicio" class="form-control" required></div>
+                    <div class="col-6"><label for="rpFin" class="form-label req">Fin</label><input type="time" id="rpFin" name="horaFin" class="form-control" required></div>
+                </div>
+                <label for="motivoReprogramar" class="form-label">Motivo</label>
+                <textarea id="motivoReprogramar" name="motivo" class="form-control" rows="2" maxlength="300"></textarea>
+            </div>
+            <div class="modal-footer border-0"><button type="button" class="btn btn-soft" data-bs-dismiss="modal">Volver</button><button type="submit" class="btn btn-primary">Reprogramar</button></div>
+        </form></div>
+    </div>
+</main>
+</body>
+</html>
